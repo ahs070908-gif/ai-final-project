@@ -190,6 +190,52 @@ def 월별_비교(남김, 설정):
 
 # ===== [FEAT 1] 끝 =====
 
+# ===== [FEAT 2] 분류별 합계 그래프 기능 추가 =====
+
+def 그래프(합계, 단위, 경로="결과.png"):
+    """분류별 합계를 막대그래프로 저장한다."""
+
+    if not 합계:
+        print("그래프를 그릴 데이터가 없습니다")
+        return
+
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    # 한글 깨짐 방지
+    plt.rcParams["font.family"] = "Malgun Gothic"
+    plt.rcParams["axes.unicode_minus"] = False
+
+    # 합계 기준 내림차순 정렬
+    합계 = dict(sorted(합계.items(), key=lambda x: -x[1]))
+
+    plt.figure(figsize=(8, 5))
+
+    막대 = plt.bar(
+        list(합계.keys()),
+        list(합계.values()),
+        color="steelblue"
+    )
+
+    plt.title("분류별 합계")
+    plt.xlabel("분류")
+    plt.ylabel("합계 (%s)" % 단위)
+
+    plt.bar_label(
+        막대,
+        labels=[format(값, ",") for 값 in 합계.values()],
+        padding=3
+    )
+
+    plt.margins(y=0.15)
+    plt.savefig(경로, dpi=150, bbox_inches="tight")
+    plt.close()
+
+    print("그래프 저장 완료: %s" % 경로)
+
+# ===== [FEAT 2] 끝 =====
+
 def main():
 
     # ===== [실행 방식 개선 2] 명령행 인자로 도메인 선택 =====
@@ -223,6 +269,11 @@ def main():
 
     # [FEAT 1] 월별 비교 결과 출력
     월별_비교(남김, 설정)
+
+    # [FEAT 2] 분류별 합계 그래프 생성
+    묶음 = 묶기(남김)
+    합계 = {k: v[0] for k, v in 묶음.items()}
+    그래프(합계, 설정["단위"])
 
 
 if __name__ == "__main__":
